@@ -59,39 +59,39 @@ export default function App() {
     const updatedAnswers = [...answers];
     updatedAnswers[currentQuestionIndex] = answerIndex;
     setAnswers(updatedAnswers);
+  }
 
-    const isCorrect = answerIndex === currentQuestion.correctAnswer;
+  function handleNextQuestion() {
+    if (!isLocked) return;
 
-    setTimeout(() => {
-      const isLastQuestion = currentQuestionIndex === questions.length - 1;
+    const isLastQuestion = currentQuestionIndex === questions.length - 1;
 
-      if (!isCorrect || isLastQuestion) {
-        const finalDuration = Math.floor((Date.now() - startTimestamp) / 1000);
-        setDurationSeconds(finalDuration);
-        setGameFinished(true);
+    if (isLastQuestion) {
+      const finalDuration = Math.floor((Date.now() - startTimestamp) / 1000);
+      setDurationSeconds(finalDuration);
+      setGameFinished(true);
 
-        const finalCorrectAnswers = countCorrectAnswers(updatedAnswers, questions);
-        const finalScore = calculateTotalScore(updatedAnswers, questions);
+      const finalCorrectAnswers = countCorrectAnswers(answers, questions);
+      const finalScore = calculateTotalScore(answers, questions);
 
-        const entry = {
-          id: crypto.randomUUID(),
-          playerName,
-          score: finalScore,
-          correctAnswers: finalCorrectAnswers,
-          totalQuestions: questions.length,
-          durationSeconds: finalDuration,
-          playedAt: new Date().toISOString(),
-        };
+      const entry = {
+        id: crypto.randomUUID(),
+        playerName,
+        score: finalScore,
+        correctAnswers: finalCorrectAnswers,
+        totalQuestions: questions.length,
+        durationSeconds: finalDuration,
+        playedAt: new Date().toISOString(),
+      };
 
-        const updatedRanking = saveScore(entry);
-        setScores(updatedRanking);
-        return;
-      }
+      const updatedRanking = saveScore(entry);
+      setScores(updatedRanking);
+      return;
+    }
 
-      setCurrentQuestionIndex((prev) => prev + 1);
-      setSelectedAnswer(null);
-      setIsLocked(false);
-    }, 1200);
+    setCurrentQuestionIndex((prev) => prev + 1);
+    setSelectedAnswer(null);
+    setIsLocked(false);
   }
 
   function handleRestart() {
@@ -117,9 +117,9 @@ export default function App() {
         <main className="panel main-panel">
           <div className="header-row">
             <div>
-              <h1 className="title">¿Cuánto Sabes de Joaquín?</h1>
+              <h1 className="title">¿Cuanto Sabes de Joaquin?</h1>
               <p className="subtitle">
-                Trivia estilo millonario con 15 preguntas y ranking final.
+                Trivia estilo "Quien Quiere ser millonario" con 15 preguntas y ranking final.
               </p>
             </div>
 
@@ -157,16 +157,29 @@ export default function App() {
                 isLocked={isLocked}
                 onAnswerSelect={handleAnswerSelect}
               />
+
+              {isLocked && (
+                <div style={{ marginTop: 20, display: "flex", justifyContent: "center" }}>
+                  <button
+                    className="button button-primary"
+                    onClick={handleNextQuestion}
+                  >
+                    {currentQuestionIndex === questions.length - 1
+                      ? "Ver resultado"
+                      : "Siguiente pregunta"}
+                  </button>
+                </div>
+              )}
             </>
           )}
         </main>
 
         <ProgressLadder
-          questions={questions}
-          currentQuestionIndex={currentQuestionIndex}
-          correctCount={correctAnswers}
-          hasStarted={hasStarted}
-          gameFinished={gameFinished}
+            questions={questions}
+            currentQuestionIndex={currentQuestionIndex}
+            answers={answers}
+            hasStarted={hasStarted}
+            gameFinished={gameFinished}
         />
       </div>
     </div>

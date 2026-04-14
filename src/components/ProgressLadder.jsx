@@ -1,5 +1,27 @@
-export default function ProgressLadder({ questions, currentQuestionIndex, correctCount, hasStarted, gameFinished }) {
+export default function ProgressLadder({
+  questions,
+  currentQuestionIndex,
+  answers,
+  hasStarted,
+  gameFinished,
+}) {
   const reversed = [...questions].reverse();
+
+  function getItemState(originalIndex, question) {
+    const answer = answers[originalIndex];
+    const wasAnswered = answer !== undefined;
+
+    if (hasStarted && !gameFinished && originalIndex === currentQuestionIndex) {
+      return "active";
+    }
+
+    if (!wasAnswered) {
+      return "pending";
+    }
+
+    const isCorrect = answer === question.correctAnswer;
+    return isCorrect ? "correct" : "wrong";
+  }
 
   return (
     <aside className="panel side-panel">
@@ -8,17 +30,13 @@ export default function ProgressLadder({ questions, currentQuestionIndex, correc
       <div className="ladder-list">
         {reversed.map((question, reverseIndex) => {
           const originalIndex = questions.length - 1 - reverseIndex;
-
-          const isActive =
-            hasStarted &&
-            !gameFinished &&
-            originalIndex === currentQuestionIndex;
-
-          const isCleared = originalIndex < correctCount;
+          const state = getItemState(originalIndex, question);
 
           let className = "ladder-item";
-          if (isActive) className += " active";
-          else if (isCleared) className += " cleared";
+
+          if (state === "active") className += " active";
+          if (state === "correct") className += " cleared";
+          if (state === "wrong") className += " wrong";
 
           return (
             <div key={question.id} className={className}>

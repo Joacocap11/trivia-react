@@ -16,7 +16,11 @@ export default function FinalScore({
       <div className="final-title">Partida terminada</div>
 
       <p className="final-text">
-        {playerName}, terminaste con <strong>{score}</strong> puntos.
+        {playerName}, completaste las <strong>{totalQuestions}</strong> preguntas.
+      </p>
+
+      <p className="final-text">
+        Puntaje final: <strong>{score}</strong>
       </p>
 
       <p className="final-text">

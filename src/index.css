@@ -249,6 +249,12 @@ input {
   color: white;
 }
 
+.ladder-item.wrong {
+  background: rgba(248, 113, 113, 0.14);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: white;
+}
+
 .final-title {
   font-size: 38px;
   margin-bottom: 12px;
